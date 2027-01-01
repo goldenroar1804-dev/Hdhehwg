@@ -2817,6 +2817,21 @@ function updateDropped(dt){
       else{d.sleep=true;d.m.rotation.x=Math.round(d.m.rotation.x/Math.PI)*Math.PI;}}}}
 function startRagdoll(e,dir,power){
   e.state='dead';e.deadT=0;
+  // Freeze the animated stance at a neutral, full-height pose before the
+  // root starts falling. Crouch/prone animation moves the torso, head and
+  // shoulders down independently; rotating that compressed pose made the
+  // whole character look as if it deflated or folded into its vest.
+  e.crouchAmt=0;e.proneAmt=0;
+  e.g.position.y=0;
+  e.a.torso.position.y=.98;
+  e.a.torso.rotation.set(0,0,0);
+  e.a.head.position.y=1.56;
+  e.a.head.rotation.set(0,0,0);
+  e.a.arms.forEach((arm,i)=>{
+    arm.position.y=1.42;
+    arm.rotation.set(0,0,e.a.isNPC?(i===0?1.28:-1.28):(i===0?-.07:.07));
+  });
+  e.a.legs.forEach(leg=>leg.rotation.set(0,0,0));
   e.rag={vx:dir.x*power,vz:dir.z*power,vy:1.1*power,
     pitch:0,pitchV:(1.6+Math.random())*power,roll:0,rollV:(Math.random()-.5)*3*power,
     limbs:[...e.a.arms,...e.a.legs].map(()=>({a:0,v:(Math.random()-.5)*7*power})),
