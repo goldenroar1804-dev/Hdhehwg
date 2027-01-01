@@ -629,13 +629,41 @@ function buildMap(){
   }
   // ---- house: walls from WALL_RUNS (segments + sills + headers) ----
   const floor=box(15.9,.07,13.9,0,-10,.035,-13);
-  paint(floor,8,7,'#7a6248',g=>{g.strokeStyle='#5f4a34';g.lineWidth=4;
-    for(let i=0;i<4;i++){g.beginPath();g.moveTo(0,i*32);g.lineTo(128,i*32);g.stroke();}});
+  paint(floor,8,7,'#80694f',g=>{
+    // Worn timber boards with varied grain, seams and small knots.
+    for(let i=0;i<7;i++){
+      const y=i*19+1;g.fillStyle=i%2?'#826b50':'#8a7357';
+      g.fillRect(0,y,128,17);
+      g.strokeStyle='rgba(48,34,22,.55)';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(0,y);g.lineTo(128,y);g.stroke();
+      for(let j=0;j<5;j++){
+        const x=Math.random()*128,yy=y+Math.random()*15;
+        g.strokeStyle='rgba(48,34,22,.20)';g.lineWidth=.7;
+        g.beginPath();g.moveTo(x,yy);g.bezierCurveTo(x+12,yy-2,x+24,yy+2,x+38,yy);g.stroke();
+      }
+    }
+    for(let i=0;i<28;i++){g.fillStyle='rgba(35,25,17,.12)';
+      g.beginPath();g.ellipse(Math.random()*128,Math.random()*128,Math.random()*3+1,Math.random()*1.4+.5,0,0,Math.PI*2);g.fill();}
+  });
   const wallSeg=(run,a,b,base,top,color)=>{
     const len=b-a,mid=(a+b)/2,th=run.ext?.26:.18;
     const x=run.axis==='x'?mid:run.fixed,z=run.axis==='x'?run.fixed:mid;
     const w=run.axis==='x'?len:th,d=run.axis==='x'?th:len;
-    box(w,top-base,d,color,x,(base+top)/2,z);
+    const wall=box(w,top-base,d,color,x,(base+top)/2,z);
+    // Subtle plaster/concrete texture: mottling, fine grain and occasional
+    // scuffs. Repeated per wall segment so long walls don't stretch one mark.
+    paint(wall,Math.max(1,len/3),Math.max(1,(top-base)/2),
+      run.ext?'#b8a888':'#c9c0aa',g=>{
+        for(let i=0;i<950;i++){
+          const shade=Math.random()<.5?'rgba(65,58,45,.055)':'rgba(255,250,230,.075)';
+          g.fillStyle=shade;const r=Math.random()*2.2+.35;
+          g.fillRect(Math.random()*128,Math.random()*128,r,r);
+        }
+        g.strokeStyle='rgba(70,62,48,.10)';g.lineWidth=1;
+        for(let i=0;i<7;i++){const y=Math.random()*128;
+          g.beginPath();g.moveTo(Math.random()*90,y);
+          g.lineTo(128,y+(Math.random()-.5)*3);g.stroke();}
+      });
     blockBox(x,z,w,d,top,run.ext?'house wall':'room wall',base);};
   for(const run of WALL_RUNS){
     const color=run.ext?0xb8a888:0xcabfa4,H=run.ext?HOUSE.h:2.85;
