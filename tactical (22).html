@@ -475,7 +475,7 @@ function makeHuman(o={}){
   const dir=o.dir||1,skin=cmat(o.skin??0xd9a57e),hairM=cmat(o.hairColor??0x2b1a14);
   const shirtM=o.shirtMat||fabricMat(o.shirt??0x4a5638,'cloth'),pantsM=o.pantsMat||fabricMat(o.pants??0x46523a,'cloth');
   const shoeM=fabricMat(o.shoes??0x2a241c,'leather'),gloveM=fabricMat(o.gloves??0x2e2a24,'rubber');
-  const jacketM=o.jacket!==undefined?(o.jacketMat||cmat(o.jacket)):null;
+  const jacketM=o.jacket!==undefined?(o.jacketMat||fabricMat(o.jacket,'cloth')):null;
   const topM=jacketM||shirtM;
   const g=new THREE.Group(),legs=[],arms=[],detail=new THREE.Group(),gearDetail=new THREE.Group();
   g.add(gearDetail);
@@ -2143,8 +2143,8 @@ function helmetProtect(h){return h.includes('helmet')?.9:1;} // -10% damage take
 // Vest/backpack attach to the torso group so they lean/crouch/breathe with
 // the body; small detail goes in gearDetail for distance culling.
 function addGear(a,L){
-  const camo=camoMat(L.camo),dark=cmat(0x2e3324),black=cmat(0x1e2124),
-    web=cmat(0x3a4034),metal=cmat(0x555c60);
+  const camo=camoMat(L.camo),dark=fabricMat(0x2e3324,'cloth'),black=fabricMat(0x1e2124,'rubber'),
+    web=fabricMat(0x3a4034,'cloth'),metal=cmat(0x555c60);
   const D=a.gearDetail,T=a.torso;
   const bx=(w,h,d,m,x,y,z,parent=T)=>box(w,h,d,m,x,y,z,parent);
   const molle=(x,y,z,w,rows,parent=T)=>{for(let r=0;r<rows;r++)
